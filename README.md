@@ -93,7 +93,11 @@ dbt makes no HTTP or LLM calls. Every enrichment follows the same pattern: stand
 
 - **staging** (`stg_`): renaming, casting, deduplication. No business logic.
 - **intermediate** (`int_`): salary parsing and plausibility, employer classification, identical-listing clustering, placement of LLM-extracted skills between technologies and domains.
-- **marts**: `fct_job_offer` (grain: one offer), `dim_rome`, `dim_commune`, `dim_company`, `fct_job_offer_technology`, `fct_job_offer_domain`, `fct_weekly_market` (each week's pull) and `fct_weekly_market_flow` (presence history: what appears and disappears).
+- **marts**: `fct_job_offer` (grain: one offer), `dim_rome`, `dim_commune`, `dim_company`, `fct_job_offer_technology`, `fct_job_offer_domain`, `fct_weekly_market` (each week's pull) and `fct_weekly_market_flow` (presence history: what appears and disappears). `dim_day` is the calendar of the semantic layer.
+
+#### Semantic layer
+
+`fct_job_offer.yml` defines six metrics with the dbt Semantic Layer syntax, so that every tool counts a data offer the same way: a listing counted once (`is_canonical_listing`) whose title names a data role (`is_data_job`). On 2026-12-25, an analytics agent (Nao) answered five questions on the 5 October pull, three times each, with two models. 29 answers out of 30 followed these definitions with the layer, 8 out of 30 without it: [method, results and limits](https://github.com/ricksan37/dashboard-or-agent/blob/main/docs/SEMANTIC_LAYER.md#second-dataset-job-offers).
 
 ### Continuous integration
 

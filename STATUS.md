@@ -1,4 +1,4 @@
-# France Data Market: status as of 2026-11-07
+# France Data Market: status as of 2026-12-25
 
 Working rules: [CLAUDE.md](CLAUDE.md).
 
@@ -16,6 +16,7 @@ Working rules: [CLAUDE.md](CLAUDE.md).
 - 2026-10-13: `notebooks/01_market_exploration.ipynb` removed; recoverable from the Git history. Its HTML export and the rest of `notebooks/` stay.
 - 2026-10-13: the report's weekly series restart at the latest series break (`seeds/series_breaks.csv`), commit `f429e52`; checked locally, live with the next scheduled run.
 - 2026-11-07: project closed; the weekly workflow keeps running.
+- 2026-12-25: semantic layer added to `fct_job_offer.yml` (six metrics), with the calendar `dim_day`. Tested with an agent, results in the `dashboard-or-agent` repository.
 - Weekly runs of 2026-10-19, 10-26 and 11-02 were green (807 offers, 794 listings on 11-02). The 10-26 run spent 5 h 19 in the DINUM step, cause unknown: the step is now capped at 90 minutes.
 - `Retry-After` read on the 10-26 run: 4 s on 48 of 49 retries, under the 5 s base wait.
 - Published page checked on 2026-11-07: flow from 12/10, masked employers from 05/10, new subtitle and section 01. `report_preview.png` regenerated.
@@ -28,6 +29,8 @@ Working rules: [CLAUDE.md](CLAUDE.md).
 
 ## Known gaps
 - `is_data_job` reads the title only: a title with no data term stays false.
+- The LLM extraction has not run on the offers published after 2026-09-26: locally, `fct_job_offer_technology` covers 314 of the 571 data offers, and `INTERMEDIARY_RECLASSIFIED` is a minimum. To count a technology, search the text, as `exploration/market_figures.py` does.
+- `data_job_salary_share` and `data_job_intermediary_share` come back empty, not 0, when no offer of the selection qualifies.
 - The 5 matches flagged by the 2026-10-05 quality audit stay a known limit (0.4% of matches, under the 2% bar).
 - 20 commits (2026-09-04 to 2026-09-30) carry a Co-Authored-By line. The history is left as is: the repository is public, and rewriting it would need a force-push and change every later hash.
 

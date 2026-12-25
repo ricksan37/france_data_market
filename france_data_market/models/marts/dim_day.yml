@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: dim_day
+    description: >
+      Calendar of the semantic layer. Grain: one row per day, from the first
+      to the last publication date of the latest job offers dump, days without
+      any offer included. MetricFlow needs one table with every day to compare
+      periods; no report reads it.
+    time_spine:
+      standard_granularity_column: day
+    columns:
+      - name: day
+        description: Calendar day. Grain of this model.
+        granularity: day
+        data_tests:
+          - unique
+          - not_null

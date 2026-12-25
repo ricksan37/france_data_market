@@ -14,8 +14,14 @@ models:
       only: an enrichment that is missing or late never removes an offer.
       Exposed model: this is the table to query for analysis, not the
       staging/intermediate layers.
+    semantic_model:
+      enabled: true
+    agg_time_dimension: published_on
     columns:
       - name: job_offer_id
+        entity:
+          type: primary
+          name: job_offer
         description: Unique identifier of the job offer (France Travail's own id). Grain of this model.
         data_tests:
           - not_null
@@ -27,6 +33,10 @@ models:
           - not_null
 
       - name: job_offer_creation_date
+        granularity: day
+        dimension:
+          type: time
+          name: published_on
         description: Date the offer was first published by France Travail.
         data_tests:
           - not_null
@@ -46,9 +56,13 @@ models:
                 field: rome_code
 
       - name: rome_label
+        dimension:
+          type: categorical
         description: France Travail's label of rome_code.
 
       - name: is_data_job
+        dimension:
+          type: categorical
         description: >
           True when the job title names a data role. Title-based rule that
           adds precision to the wide ROME collection; filter on it to leave
@@ -57,6 +71,8 @@ models:
           - not_null
 
       - name: contract_type
+        dimension:
+          type: categorical
         description: >
           France Travail contract type code: CDI (permanent), CDD (fixed
           term), MIS (temporary agency assignment), LIB (profession
@@ -90,6 +106,8 @@ models:
                 field: commune_key
 
       - name: geographic_zone
+        dimension:
+          type: categorical
         description: >
           mainland, overseas (postal or INSEE code starting with 97 or 98) or
           unknown (no location code at all). A dimension, not a restriction
@@ -148,9 +166,13 @@ models:
           label can't be parsed.
 
       - name: salary_mentioned
+        dimension:
+          type: categorical
         description: Whether the offer states a salary at all (salary_label not NULL).
 
       - name: annual_salary_plausible
+        dimension:
+          type: categorical
         description: >
           Does the annual amount fall within the plausibility bounds
           [10,000, 300,000 €]? NULL when the question doesn't apply:
@@ -176,6 +198,8 @@ models:
           - not_null
 
       - name: is_canonical_listing
+        dimension:
+          type: categorical
         description: >
           True for exactly one offer per cluster, the oldest one. Filtering
           on it counts LISTINGS, not filtering counts OFFERS; the two answers
@@ -186,6 +210,8 @@ models:
           - not_null
 
       - name: employer_category
+        dimension:
+          type: categorical
         description: >
           DIRECT_EMPLOYER / INTERMEDIARY / ANONYMOUS / INTERMEDIARY_RECLASSIFIED.
           See int_employers_classified for the full logic.
@@ -201,6 +227,79 @@ models:
               arguments:
                 to: ref('dim_company')
                 field: siren
+
+    metrics:
+      - name: published_offers
+        label: Published offers
+        description: >
+          Every offer of the latest pull. Counts a republished listing several
+          times and keeps the titles that name no data role, so it measures
+          the volume collected. The number of data offers is
+          data_job_listings.
+        type: simple
+        agg: count
+        expr: job_offer_id
+
+      - name: distinct_listings
+        label: Distinct listings
+        description: >
+          Offers of the latest pull with each republished listing counted
+          once, all titles included.
+        type: simple
+        agg: count
+        expr: job_offer_id
+        filter: "{{ Dimension('job_offer__is_canonical_listing') }}"
+
+      - name: data_job_listings
+        label: Data offers
+        description: >
+          Reference count for "data offers" or "data jobs": each listing once,
+          only when its title names a data role. Apply the same two conditions
+          (is_canonical_listing and is_data_job) to any figure about data
+          offers that this layer does not cover.
+        type: simple
+        agg: count
+        expr: job_offer_id
+        filter: "{{ Dimension('job_offer__is_canonical_listing') }} and {{ Dimension('job_offer__is_data_job') }}"
+
+      - name: data_job_salary_share
+        label: Data offers with a salary
+        description: >
+          Share of the data offers (data_job_listings) that state a salary,
+          whatever its period: annual, monthly or hourly.
+        type: ratio
+        numerator:
+          name: data_job_listings
+          filter: "{{ Dimension('job_offer__salary_mentioned') }}"
+          alias: data_job_listings_with_salary
+        denominator: data_job_listings
+
+      - name: data_job_intermediary_share
+        label: Data offers from intermediaries
+        description: >
+          Share of the data offers (data_job_listings) published by an
+          intermediary. Includes INTERMEDIARY_RECLASSIFIED: offers published
+          without a name whose text reveals that the end client is masked.
+          These need the LLM extraction, so the share is lower on a pull
+          where it did not run.
+        type: ratio
+        numerator:
+          name: data_job_listings
+          filter: "{{ Dimension('job_offer__employer_category') }} in ('INTERMEDIARY', 'INTERMEDIARY_RECLASSIFIED')"
+          alias: data_job_listings_from_intermediaries
+        denominator: data_job_listings
+
+      - name: data_job_median_salary
+        label: Median annual salary of the data offers
+        description: >
+          Median in EUR of the lower bound (salary_min) of the data offers
+          (data_job_listings, so each listing counts once) with a plausible
+          annual salary, the same rule as median_annual_salary in
+          fct_weekly_market. The middle of the range gives a higher figure.
+        type: simple
+        agg: median
+        expr: salary_min
+        filter: "{{ Dimension('job_offer__is_canonical_listing') }} and {{ Dimension('job_offer__is_data_job') }} and {{ Dimension('job_offer__annual_salary_plausible') }}"
 
 unit_tests:
   - name: test_is_data_job_title_rule
