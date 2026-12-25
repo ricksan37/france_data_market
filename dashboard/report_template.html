@@ -4,264 +4,266 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>France Data Market Observatory: Report</title>
+    <title>France Data Market: the data job market in France, week by week</title>
+    <meta name="description" content="Data job offers published on France Travail, collected, tested and reported every Monday: flow, masked employers, salaries, cities.">
+    <script>
+        // Applied before the first paint, so a saved dark theme never flashes white
+        try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}
+    </script>
     <!-- FONTS_PLACEHOLDER -->
     <style>
+        /* Same identity as the other project pages; only the accent changes: violet here. */
         :root {
-            --void: #0B0C0F;
-            --slate: #15171C;
-            --slate-raised: #1E2128;
-            --hairline: #2A2E37;
-            --hairline-bright: #3A404C;
-            --paper: #F2F3F5;
-            --paper-muted: #9BA1AC;
-            --blue: #4C8DFF;
-            --amber: #FFC24B;
-            --vermilion: #FF6B5A;
-            --green: #4ADE80;
-            --font-title: 'Archivo Black', 'Arial Black', sans-serif;
-            --font-body: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
-            --font-mono: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+            color-scheme: light;
+            --ground: #FDFDFE;
+            --line: #DDE1E8;
+            --ink: #0B0C0F;
+            --muted: #555C69;
+            --accent: #6D3FD6;
+        }
+
+        [data-theme=dark] {
+            color-scheme: dark;
+            --ground: #0B0C0F;
+            --line: #2A2E37;
+            --ink: #F2F3F5;
+            --muted: #9BA1AC;
+            --accent: #B79BFF;
         }
 
         * {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
         }
 
         body {
-            background-color: var(--void);
-            background-image:
-                linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
-            background-size: 24px 24px;
-            color: var(--paper);
-            font-family: var(--font-body);
-            line-height: 1.65;
-            padding: 64px 24px;
+            margin: 0;
+            background: var(--ground);
+            color: var(--ink);
+            font: 400 17px/1.55 Inter, system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .container {
-            max-width: 1080px;
+        .page {
+            max-width: 1120px;
             margin: 0 auto;
+            padding: 0 40px 72px;
         }
 
-        /* Header sits directly on the grid background, no card: the page
-       title is the one element that must not look like a data tile. */
+        p, h1, h2, h3 {
+            margin: 0;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 4px;
+            border-radius: 3px;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            font-size: .95rem;
+            font-weight: 600;
+        }
+
+        #theme {
+            font: inherit;
+            font-weight: 400;
+            color: var(--ink);
+            background: var(--ground);
+            border: 1px solid var(--line);
+            border-radius: 99px;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: border-color .2s;
+        }
+
+        #theme:hover {
+            border-color: var(--ink);
+        }
+
         header {
-            margin-bottom: 40px;
+            padding: 64px 0 56px;
         }
 
-        /* Mono tracking aligned on the identity token --track-mono (0.14em):
-       the previous value (0.08em) was an approximation, not the system value. */
-        .kicker {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--blue);
-            margin-bottom: 14px;
-        }
-
-        /* H1 aligned on the identity's step (40px), not an intermediate value. */
         h1 {
-            font-family: var(--font-title);
-            font-size: 40px;
-            line-height: 1.1;
-            letter-spacing: -0.02em;
-            margin-bottom: 12px;
-            color: var(--paper);
+            max-width: 15ch;
+            font-size: clamp(2.5rem, 5.4vw, 4.1rem);
+            font-weight: 600;
+            line-height: 1.03;
+            letter-spacing: -.045em;
+            text-wrap: balance;
+            margin-bottom: 24px;
         }
 
         .subtitle {
-            color: var(--paper-muted);
-            font-size: 16px;
-            margin-bottom: 6px;
+            color: var(--muted);
+            font-size: 1.1rem;
         }
 
         .generation-date {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            color: var(--paper-muted);
+            color: var(--muted);
+            font-size: .95rem;
+            margin-top: 4px;
         }
 
         section {
-            margin-bottom: 48px;
-        }
-
-        .section-kicker {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--paper-muted);
-            margin-bottom: 6px;
+            padding-top: 88px;
         }
 
         h2 {
-            font-family: var(--font-title);
-            font-size: 24px;
-            letter-spacing: -0.02em;
-            margin-bottom: 18px;
-            color: var(--paper);
+            font-size: clamp(1.9rem, 4vw, 2.6rem);
+            font-weight: 600;
+            line-height: 1.1;
+            letter-spacing: -.04em;
+            text-wrap: balance;
         }
 
         .section-note {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            line-height: 1.7;
-            color: var(--paper-muted);
-            margin-top: -8px;
-            margin-bottom: 16px;
+            color: var(--muted);
+            max-width: 64ch;
+            margin-top: 12px;
         }
 
-        /* Card note: used to name what was excluded from the chart. A silent
-       exclusion would be the opposite of the project's principle. */
-        .card-note {
-            font-family: var(--font-mono);
-            font-size: 10px;
-            line-height: 1.7;
-            color: var(--paper-muted);
-            margin-top: -8px;
-            margin-bottom: 14px;
-        }
-
-        /* Card title. Moved out of the Plotly figure, which clipped the accents
-       of capital letters in its own title box. Size and tracking aligned on
-       the identity's mono token rather than an ad hoc value. */
-        .card-title {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            font-weight: 400;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--paper);
-            margin-bottom: 14px;
-        }
-
-        /* align-items: start: without it, a stat card stretches to the height of
-       the neighboring chart and its number floats in the middle of empty
-       space. */
-        .grid {
+        /* align-items: start, so a number doesn't stretch to the height of
+           the neighboring chart. */
+        .grid,
+        .grid-full {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 24px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 48px 72px;
             align-items: start;
+            margin-top: 40px;
         }
 
         .grid-full {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 24px;
+            grid-template-columns: minmax(0, 1fr);
         }
 
-        /* KPI row: four big numbers before any chart, as the identity's
-       dashboard composition prescribes. */
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-            margin-bottom: 48px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 32px;
         }
 
-        .card {
-            background-color: var(--slate);
-            border: 1px solid var(--hairline);
-            border-radius: 16px;
-            padding: 20px 24px;
-            overflow: hidden;
-        }
-
-        /* Feature card: at most one per page, for the result that must stand
-       out. Background raised one tone and a marked border, never a full
-       accent fill. */
-        .feature-card {
-            background-color: var(--slate-raised);
-            border: 1px solid var(--hairline-bright);
-        }
-
-        /* Big stat. Height fitted to content: the previous version forced 180px
-       of height on three lines of text, which dug out empty space in the
-       middle of the card while the neighboring card overflowed. */
+        .card,
         .big-stat {
-            background-color: var(--slate);
-            border: 1px solid var(--hairline);
-            border-radius: 16px;
-            padding: 20px 22px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 10px;
+            border-top: 1px solid var(--ink);
+            padding-top: 18px;
         }
 
-        /* Size aligned on the --size-stat-sm (44px) step of the identity token:
-       the KPI row is the "size=sm" case of the StatCard component. */
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            line-height: 1.3;
+            letter-spacing: -.02em;
+            margin-bottom: 10px;
+        }
+
+        /* Names what was excluded from a chart: a silent exclusion would be
+           the opposite of the project's principle. */
+        .card-note {
+            font-size: .9rem;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
         .big-stat-value {
-            font-family: var(--font-title);
-            font-size: 44px;
-            line-height: 0.9;
-            letter-spacing: -0.02em;
-            color: var(--blue);
+            font-size: 2.9rem;
+            font-weight: 600;
+            line-height: 1.05;
+            letter-spacing: -.045em;
+            color: var(--accent);
         }
 
         .big-stat-label {
-            font-family: var(--font-mono);
-            font-size: 10px;
-            line-height: 1.6;
-            text-transform: uppercase;
-            letter-spacing: 0.14em;
-            color: var(--paper-muted);
-        }
-
-        /* Stat centered and alone on its card: --size-stat (56px) step, the
-       component's full size rather than its "sm" variant. */
-        .big-stat-centered {
-            align-items: center;
-            text-align: center;
+            font-size: .95rem;
+            line-height: 1.45;
+            color: var(--muted);
+            margin-top: 8px;
         }
 
         .big-stat-centered .big-stat-value {
-            font-size: 56px;
+            font-size: clamp(3.4rem, 8vw, 5.4rem);
+        }
+
+        /* Plotly writes its colors inline: only !important lets the figures
+           follow the theme. Mark colors stay those of theme.py. */
+        .js-plotly-plot text {
+            fill: var(--muted) !important;
+        }
+
+        .js-plotly-plot .bartext,
+        .js-plotly-plot .textpoint text {
+            fill: var(--ink) !important;
+        }
+
+        .js-plotly-plot .hovertext text {
+            fill: #F2F3F5 !important;
+        }
+
+        .js-plotly-plot .gridlayer path,
+        .js-plotly-plot .zerolinelayer path,
+        .js-plotly-plot .xlines-above,
+        .js-plotly-plot .ylines-above {
+            stroke: var(--line) !important;
         }
 
         footer {
-            margin-top: 56px;
-            padding-top: 22px;
-            border-top: 1px solid var(--hairline);
-            font-family: var(--font-mono);
-            font-size: 11px;
-            line-height: 1.8;
-            color: var(--paper-muted);
+            margin-top: 88px;
+            padding-top: 20px;
+            border-top: 1px solid var(--line);
+            max-width: 100%;
+            color: var(--muted);
+            font-size: .9rem;
         }
 
         @media (max-width: 860px) {
             .kpi-grid {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .grid {
+                grid-template-columns: minmax(0, 1fr);
             }
         }
 
-        @media (max-width: 720px) {
-            .grid {
-                grid-template-columns: 1fr;
+        @media (max-width: 640px) {
+            .page {
+                padding: 0 20px 56px;
             }
 
-            .kpi-grid {
-                grid-template-columns: 1fr;
+            header {
+                padding: 28px 0 40px;
             }
 
-            h1 {
-                font-size: 30px;
+            section {
+                padding-top: 64px;
+            }
+
+            .big-stat-value {
+                font-size: 2.3rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
             }
         }
     </style>
 </head>
 
 <body>
-    <div class="container">
-
+    <div class="page">
+        <nav aria-label="Page">
+            <span>France Data Market</span>
+            <button type="button" id="theme" hidden>Dark theme</button>
+        </nav>
+        <main>
         <header>
-            <div class="kicker">FRANCE DATA MARKET OBSERVATORY</div>
             <h1>State of the data job market in France</h1>
             <p class="subtitle">$offer_count France Travail job offers, eight data ROME codes.</p>
             <p class="generation-date">Generated on $generation_date</p>
@@ -275,7 +277,6 @@
         </div>
 
         <section>
-            <div class="section-kicker">01: MARKET FLOW</div>
             <h2>What appears, what disappears</h2>
             <p class="section-note">
                 Measured on offers' actual presence in each collection, never on the accumulated corpus:
@@ -288,7 +289,6 @@
         </section>
 
         <section>
-            <div class="section-kicker">02: COMPENSATION</div>
             <h2>Median advertised salary</h2>
             <p class="section-note">
                 Computed only on offers showing a plausible annual salary, and by distinct listing.
@@ -297,12 +297,11 @@
             </p>
             <div class="grid">
                 <div class="card">$chart_salary_by_category</div>
-                <div class="card feature-card">$chart_salary_by_experience</div>
+                <div class="card">$chart_salary_by_experience</div>
             </div>
         </section>
 
         <section>
-            <div class="section-kicker">03: SALARY TRANSPARENCY</div>
             <h2>Salary disclosure in job offers</h2>
             <div class="grid">
                 $stat_transparency
@@ -311,17 +310,15 @@
         </section>
 
         <section>
-            <div class="section-kicker">04: GEOGRAPHY</div>
             <h2>Geographic distribution</h2>
             <div class="grid-full">
                 <div class="card">$chart_geo</div>
             </div>
         </section>
 
-
-
+        </main>
         <footer>
-            France Data Market Observatory. dbt and DuckDB pipeline, SIRENE enrichment via the Company Search
+            France Data Market. dbt and DuckDB pipeline, SIRENE enrichment via the Company Search
             API (DINUM). Report regenerated on every pipeline run.
             Unless stated otherwise, measurements cover distinct listings rather than offers: the same listing
             published in several cities gets one identifier per city, and would otherwise count that many times.
@@ -329,6 +326,18 @@
         </footer>
 
     </div>
+    <script>
+        const root = document.documentElement, button = document.getElementById("theme");
+        const label = () => button.textContent = root.dataset.theme === "dark" ? "Light theme" : "Dark theme";
+        button.hidden = false;
+        button.onclick = () => {
+            root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+            // Storage can be blocked: the theme then lasts until the page closes
+            try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+            label();
+        };
+        label();
+    </script>
 </body>
 
 </html>

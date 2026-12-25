@@ -1,7 +1,7 @@
 """
 prepare_fonts.py
 
-Builds dashboard/fonts/*.woff2: the three fonts for the dark theme,
+Builds dashboard/fonts/*.woff2: the two weights of Inter used by the report,
 subsetted to Latin and converted, ready to be embedded as base64 in the
 report.
 
@@ -44,20 +44,15 @@ from fontTools import subset
 FONTS_DIR = Path(__file__).resolve().parent / "fonts"
 REPO = "https://raw.githubusercontent.com/google/fonts/main/ofl"
 
-# The three font families for the dark theme. Inter and JetBrains Mono are
-# distributed as variable fonts: one instance is frozen per weight actually
-# used rather than embedding the whole axis (856 KB for Inter).
+# Inter is distributed as a variable font: one instance is frozen per weight
+# actually used rather than embedding the whole axis (856 KB).
 SOURCES = [
-    ("ArchivoBlack",           f"{REPO}/archivoblack/ArchivoBlack-Regular.ttf",      None),
     ("Inter-Regular",          f"{REPO}/inter/Inter%5Bopsz%2Cwght%5D.ttf",           400),
     ("Inter-SemiBold",         f"{REPO}/inter/Inter%5Bopsz%2Cwght%5D.ttf",           600),
-    ("JetBrainsMono-Regular",  f"{REPO}/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf",  400),
 ]
 
 LICENSES = [
-    ("ArchivoBlack-OFL.txt",   f"{REPO}/archivoblack/OFL.txt"),
     ("Inter-OFL.txt",          f"{REPO}/inter/OFL.txt"),
-    ("JetBrainsMono-OFL.txt",  f"{REPO}/jetbrainsmono/OFL.txt"),
 ]
 
 # Basic Latin, Latin-1 supplement (French accents), oe ligatures, typographic

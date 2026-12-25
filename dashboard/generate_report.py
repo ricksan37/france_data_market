@@ -1,5 +1,5 @@
 """
-Generates dashboard/report.html: a static, dark-themed report on the
+Generates dashboard/report.html: a static report on the
 state of the French data job market. Reads warehouse.duckdb read-only,
 produces one Plotly figure per query, assembles it all into
 report_template.html.
@@ -28,7 +28,7 @@ import plotly.io as pio
 
 from theme import (
     empty_figure, horizontal_bar_chart, column_chart,
-    grouped_bar_chart, line_chart, BLUE, AMBER,
+    grouped_bar_chart, line_chart,
 )
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -57,10 +57,8 @@ EXPERIENCE_LABELS = {
 }
 
 EMBEDDED_FONTS = [
-    ("Archivo Black", "ArchivoBlack.woff2", 400),
     ("Inter", "Inter-Regular.woff2", 400),
     ("Inter", "Inter-SemiBold.woff2", 600),
-    ("JetBrains Mono", "JetBrainsMono-Regular.woff2", 400),
 ]
 
 
@@ -69,9 +67,9 @@ def fonts_css() -> str:
 
     The report must stay a single file, openable offline, and look the same
     everywhere. Declaring system fonts met the first requirement while
-    sacrificing the second: rendered on a machine without Arial Black, chart
-    titles lose their accents (measured 2026-08-31). Embedding 50 KB of
-    WOFF2 satisfies both.
+    sacrificing the second: rendered on a machine without the declared font,
+    chart titles lost their accents (measured 2026-08-31). Embedding the
+    WOFF2 files satisfies both.
 
     Missing fonts/: we don't fail, we fall back to system fonts while
     reporting it. Regenerating the fonts needs network access and fonttools,
@@ -144,7 +142,7 @@ def sample_size_note(excluded: list, label_col: str) -> str | None:
 def median_labels(rows: list, label_col: str, value_col: str) -> dict:
     """Bar label: the median AND its sample size, never one without the other."""
     return {
-        r[label_col]: f"{r[value_col]:,.0f} € · n={r['n']}".replace(",", " ")
+        r[label_col]: f"€{r[value_col]:,.0f}, n={r['n']}"
         for r in rows
     }
 
@@ -246,15 +244,15 @@ def generate() -> None:
 
     kpi_offers = big_stat_html(
         f"{offer_count}", f"Offers analyzed, {listing_count} distinct listings")
-    kpi_transparency = big_stat_html(f"{transparency_rate:.1f} %", "Offers disclosing a salary")
+    kpi_transparency = big_stat_html(f"{transparency_rate:.1f}%", "Offers disclosing a salary")
     kpi_anonymity = (
-        big_stat_html(f"{anonymous_rate:.1f} %", "Offers with a masked employer")
+        big_stat_html(f"{anonymous_rate:.1f}%", "Offers with a masked employer")
         if anonymous_rate is not None
         else big_stat_html("N/A", "Masked employer, insufficient history")
     )
     kpi_exits = (
         big_stat_html(
-            f"{exits['exit_rate_pct']:.1f} %",
+            f"{exits['exit_rate_pct']:.1f}%",
             # Plural agreement: the gap was six weeks while there were only
             # two data points, it's been 1 since the third. A generated
             # label must stay grammatical regardless of the value.
@@ -273,7 +271,7 @@ def generate() -> None:
         flow_fig = grouped_bar_chart(
             flow_labeled, "week_start_date",
             [("new_offer_count", "New"), ("exit_count", "Exited")],
-            "WEEKLY OFFER FLOW",
+            "Weekly offer flow",
         )
     else:
         flow_fig = empty_figure("Flow available from the first week after a method change")
@@ -285,7 +283,7 @@ def generate() -> None:
     weekly_labeled = [{**r, "week_start_date": r["week_start_date"].strftime("%d/%m")} for r in weekly]
     anonymity_fig = line_chart(
         weekly_labeled, "week_start_date", "anonymous_rate_pct",
-        "SHARE OF OFFERS WITH A MASKED EMPLOYER", suffix=" %",
+        "Share of offers with a masked employer", suffix="%",
     )
 
     if latest_break:
@@ -312,7 +310,7 @@ def generate() -> None:
     kept_categories, excluded_categories = split_by_sample_size(salary_by_category)
     salary_by_category_fig = horizontal_bar_chart(
         kept_categories, "employer_category", "median_salary",
-        "MEDIAN SALARY BY EMPLOYER CATEGORY",
+        "Median salary by employer category",
         labels=median_labels(kept_categories, "employer_category", "median_salary"),
         note=sample_size_note(excluded_categories, "employer_category"),
     )
@@ -328,21 +326,17 @@ def generate() -> None:
         order by median_salary
     """), "required_experience", EXPERIENCE_LABELS)
     kept_experience, excluded_experience = split_by_sample_size(salary_by_experience)
-    # Blue alone: two bars of the same measurement, not two series or a
-    # delta. The previous version colored "beginner" Vermilion and
-    # "experience required" Green, which repurposed the identity's
-    # positive/negative coding to pass a value judgment on an experience
-    # level.
+    # The accent alone: two bars of the same measurement, not two series.
     salary_by_experience_fig = column_chart(
         kept_experience, "required_experience", "median_salary",
-        "MEDIAN SALARY BY EXPERIENCE LEVEL", height=364,
+        "Median salary by experience level", height=364,
         labels=median_labels(kept_experience, "required_experience", "median_salary"),
         note=sample_size_note(excluded_experience, "required_experience"),
     )
 
     # ---------- 03 Transparency ----------
     transparency_stat = big_stat_html(
-        f"{transparency_rate:.1f} %",
+        f"{transparency_rate:.1f}%",
         f"Offers disclosing a salary, out of {offer_count} analyzed",
         centered=True,
     )
@@ -357,7 +351,7 @@ def generate() -> None:
     """), "employer_category", CATEGORY_LABELS)
     transparency_by_category_fig = horizontal_bar_chart(
         transparency_by_category, "employer_category", "rate_pct",
-        "SALARY DISCLOSED, BY CATEGORY", suffix=" %",
+        "Salary disclosed, by category", suffix="%",
     )
 
     # ---------- 04 Geography ----------
@@ -380,7 +374,7 @@ def generate() -> None:
     # each. Counting it once, in the city of the earliest publication, would
     # erase the others. The exception is noted under the card.
     geo_fig = horizontal_bar_chart(
-        geo, "commune_name", "offer_count", "TOP 10 COMMUNES BY OFFER COUNT",
+        geo, "commune_name", "offer_count", "Top 10 communes by offer count",
         note="Counted by offer, not by listing like the rest of the report: "
              "a position opened in several communes represents an "
              "opportunity in each.",
