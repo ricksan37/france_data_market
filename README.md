@@ -22,6 +22,20 @@ Measured on the pull of 5 October 2026: 792 distinct listings (814 offers) retur
 
 **Company matching went from 19.2% to 80.3%.** The first attempt (name + postal code) matched one offer in five. Eleven diagnostic rounds later, each triggered by a measurement on real data, the rate reached 80.3% on the 213 eligible offers. Two rules that *worked* were later removed because they produced false positives: the rate gained more in reliability than in volume. Re-run in September on the full corpus with the same rules: 86.8% (614 of 707), and unchanged on the July offers (171 of 213).
 
+**About 93% of the matches are right.** The 86.8% above counts the matches found, right or wrong. To check them, I judged 100 employer and SIREN pairs of the 26 September run by hand, with the matching rule hidden: the 65 pairs found by the riskier rules, the two employers with the most offers, and 33 random pairs out of the other 253. Weighted by offers, 91% of the matches carry the SIREN of the employer named in the offer, and 93% that one or a comparable company of its group (84% to 95%, from sampling alone).
+
+| Rule family | Offers | Right company or group |
+|---|---|---|
+| Exact name | 492 | 97% |
+| Group consolidation | 89 | 80% |
+| Prefix, word inclusion, NAF tiebreak | 33 | 73% |
+
+Half of the 21 wrong pairs are companies with the same name and no visible link to the employer. Word inclusion was wrong for 7 of its 10 offers and has been removed since.
+
+These figures depend on the review. I was the only human annotator, and I clarified what "same group" means during the first pass, which gave 56% and 76%, with 12 pairs in doubt. I then changed 30 answers after comparing mine with an AI assistant's. Two of those pairs carry 107 of the 614 offers: these employers post jobs for other companies, and I judged the employer named, not the one hiring.
+
+`data/sirene_match_labels.csv` keeps both sets of answers, and `exploration/check_sirene_matching.py` recomputes the figures.
+
 **The geographic key wasn't what I assumed, and I only half-fixed it.** The original plan used postal code to join company data. Measured on the 213 July offers: postal code covers 166, INSEE commune code covers 198, a strict superset. I fixed the company enrichment, but not the geography dimension, which stayed indexed on postal code alone. Paris, Lyon and Marseille are the three French communes with arrondissements: they have no single postal code, so the source returns their overall INSEE code instead, with an empty postal code. Measured on the 5 October pull: 154 offers affected, 131 of them in Paris; a postal code index would show 73 Parisian offers instead of 204. The key is now the INSEE commune code, which takes coverage from 74.0% to 92.6%. The lesson wasn't "fix this one join," it was "this source's geographic key isn't the postal code", and I'd only applied it locally the first time.
 
 **Three local LLMs, compared on a real task.** To extract technical skills from free-text listings, three models ran locally (Ollama) on the same prompt and reference offer: Mistral 7B, Qwen3 8B and Mistral-Nemo 12B. Only Nemo reliably told a named product (Azure, Databricks) apart from a technical concept (RAG, CI/CD). The model was picked on that measurement, not its reputation.
@@ -50,7 +64,7 @@ Measured on the pull of 5 October 2026: 792 distinct listings (814 offers) retur
 - **History break on 2026-09-26: pulls before it were truncated.** Until then, pagination sent its range in an HTTP `Range` header, which the France Travail API silently ignores: every "page" was the same first 150 offers. The duplicates this produced within a category (449 of the 542 in the July dump) were long read as live-index noise and deduplicated away, which hid the bug. Pagination now uses the `range` query parameter, and `full_pull.py` fails before writing any dump if a category fetches fewer unique offers than the API's `Content-Range` total (tolerance: max(5, 2%)). Consequences: `offer_presence.csv`, `fct_weekly_market_flow` and `weekly_market.csv` are **not comparable before and after 2026-09-26** (every week up to 2026-09-21 is truncated). `fct_job_offer` holds the latest dump only, so the truncated dumps no longer enter it. Two later breaks are flagged in `series_breaks.csv`: 2026-09-28 (first untruncated pull of the series) and 2026-10-05 (first pull on the eight-ROME-code scope, and first total measured on the latest dump only).
 - **Company enrichment can lag the pull.** `enrich_dinum.py` runs every Monday after the snapshot, in a step allowed to fail (`continue-on-error`). `stg_dinum__companies` keeps the most recent dump, and `assert_match_status_valid` rejects a dump containing an API failure (`technical_error`), as does a matching rate under 75 %: the report then goes out with the SIRENs of the versioned dump, and offers collected since have none until the next successful run.
 - **"EY" left unmatched** (5 offers in the 2026-10-05 pull): a commercial acronym absent from the SIRENE registry, with 5+ legal entities and no reliable tiebreaker.
-- **Group consolidation on homonyms** (23 offers of the 5 October pull, on the latest local DINUM dump): subsidiaries sharing a name with their parent are attached to the largest entity, a deliberate choice aligned with the analytical goal, flagged with a distinct status.
+- **Group consolidation on homonyms** (23 offers of the 5 October pull, on the latest local DINUM dump): when several companies share the employer's name, the one with the most establishments is kept, and the match gets a distinct status. It is often the parent company, which suits the analytical goal, but 13 of the 38 pairs checked on the 26 September run were wrong.
 - **LLM extraction under-extracts the `domains` field** on consulting listings, in exchange for much higher reliability on `technologies`, the field prioritized for this project.
 - **Salary plausibility bounds, annual only**: too few hourly/monthly offers (6 and 27 in the 5 October pull) to set a defensible threshold.
 - **Salary shown on under a third of listings** (25.8% in the 5 October pull): any salary analysis covers a non-random subset, since disclosing a salary is itself an employer behavior.
@@ -77,7 +91,7 @@ The code is under the [MIT licence](LICENSE). The data is not: job offers follow
 
 ### Repository layout
 
-The Python scripts at the root are the pipeline's stages and their helpers (ingestion, enrichment, extraction, snapshots). The 25 scripts in `exploration/` are diagnostic scripts, kept for traceability.
+The Python scripts at the root are the pipeline's stages and their helpers (ingestion, enrichment, extraction, snapshots). The 26 scripts in `exploration/` are diagnostic scripts, kept for traceability.
 
 ### Architecture
 

@@ -1,0 +1,101 @@
+employer_name,siren,stratum,first_answer,final_answer
+HARMONIE MUTUELLE,538518473,exact_name_random,same_company,same_company
+ELVATUS,994482354,exact_name_random,same_company,same_company
+CLINPHONE LIMITED,891736852,exact_name_random,same_company,same_company
+VYV3,844879015,other_rules,same_group,same_group
+JEMS,389309360,group_consolidation,same_company,same_company
+SOC IMMOBILIERE DES CHEMINS DE FER FRANC,552001406,exact_name_random,same_company,same_company
+AGIXIS,529121097,exact_name_random,same_company,same_company
+DCS GROUP,518117262,group_consolidation,same_company,wrong
+CHU DUPUYTREN LIMOGES,268708518,other_rules,same_company,same_company
+ACTION TANK,529649154,other_rules,same_company,same_company
+BAYARD SA,542042486,exact_name_random,same_company,same_company
+CPAM DES YVELINES,326301546,other_rules,same_group,wrong
+FM LOGISTIC,340333590,group_consolidation,wrong,wrong
+MAISON MGA,932776198,exact_name_random,doubtful,wrong
+OGF,881768832,group_consolidation,wrong,wrong
+GROUPE DUBREUIL SERVICES,815202940,group_consolidation,same_company,same_company
+CPAGE,528328701,exact_name_random,wrong,wrong
+INDRAERO SIREN,815420344,exact_name_random,same_company,same_company
+CAISSE PRIMAIRE D'ASSURANCE MALADIE DE L,778600114,group_consolidation,wrong,wrong
+POUJOULAT,781446521,exact_name_random,same_company,same_company
+CENTRE HOSPITALIER UNIVERSITAIRE DE GRENOBLE,263800302,other_rules,same_company,same_company
+AMILTONE,538949108,group_consolidation,same_company,same_company
+UNIVERSITE D'AIX MARSEILLE,130015332,exact_name_random,same_company,same_company
+CAISSE D'EPARGNE LANGUEDOC ROUSSILLON,383451267,group_consolidation,same_company,same_company
+IONIS GROUP,391820826,other_rules,same_company,same_company
+ELIS,499668440,other_rules,same_company,same_company
+IVORY TOWER,500384227,exact_name_random,same_company,same_company
+HIPAY,390334225,exact_name_random,same_company,same_company
+IPEPPER,918797630,group_consolidation,same_group,same_group
+INRAE CENTRE-SIEGE PARIS 07,180070039,other_rules,same_group,same_company
+NEW NET 3D,511178287,exact_name_largest,same_group,same_company
+ALENTA,983537556,exact_name_random,same_group,same_company
+MUTUELLE DES MOTARDS,328538335,other_rules,same_company,same_company
+WEMA,500253802,other_rules,same_group,same_group
+AIR FRANCE,552043002,other_rules,same_group,same_group
+CTC GROUPE,107444408,other_rules,wrong,wrong
+UNIVERSITE CATHOLIQUE DE LYON,503760647,group_consolidation,same_group,wrong
+FRANCE TELEVISIONS,432766947,other_rules,same_company,same_company
+LEIHIA,882568280,exact_name_largest,doubtful,same_company
+L'ÉCOLE GUSTAVE,907624167,exact_name_random,same_company,same_company
+SNCF,552049447,group_consolidation,same_company,same_company
+NRJ GROUP,332036128,exact_name_random,same_company,same_company
+THOM,379587900,group_consolidation,same_company,same_company
+INSTITUT DE COMMERCE ET DE FORMATION EN,943210641,other_rules,same_company,same_company
+UNIVERSITE PARIS 8,535024061,other_rules,same_group,wrong
+AKKODIS,318732880,group_consolidation,same_group,same_group
+MALAKOFF HUMANIS,775691181,group_consolidation,same_group,same_group
+GO TRANSPORT ET LOGISTIQUE,791279268,exact_name_random,same_company,same_company
+AKKODIS,441403193,group_consolidation,same_group,same_group
+AKKODIS,308884998,group_consolidation,same_group,same_group
+MATMUT,775701477,exact_name_random,same_group,same_company
+AFD - AGENCE FRANÇAISE DE DÉVELOPPEMENT,775665599,other_rules,same_company,same_company
+LAITA,380656439,group_consolidation,same_company,same_company
+ECOLE NATIONALE SUPERIEURE DES MINES,197534936,other_rules,same_company,wrong
+UNIVERSITÉ DE REIMS CHAMPAGNE ARDENNE,195112966,exact_name_random,same_company,same_company
+QUALITAIR&SEA,901144428,other_rules,same_group,same_company
+CENTRE HOSPITALIER SAINTE ANNE,261200141,other_rules,doubtful,wrong
+CAISSE FEDERALE DE CREDIT MUTUEL,431912260,group_consolidation,doubtful,wrong
+SNCF ST DENIS 2 PL AUX ETOILES,552049447,other_rules,same_group,same_company
+TRIMANE,481552628,exact_name_random,same_group,same_company
+FED,440235273,group_consolidation,same_company,same_company
+SOCOMEC,548500149,exact_name_random,same_company,same_company
+SYNANTO,495405888,group_consolidation,same_company,same_company
+JIRCO,941471096,exact_name_random,same_company,same_company
+IN EXTENSO,442014270,group_consolidation,wrong,wrong
+AIS,413309675,group_consolidation,same_company,same_company
+LTD,751338765,group_consolidation,wrong,wrong
+BECOUZE - ANGERS,323470427,other_rules,same_company,same_company
+SOCIETE DE CALCUL MATHEMATIQUE SA,399991041,exact_name_random,same_company,same_company
+MACIF,781452511,exact_name_random,same_company,same_company
+PROPULSE IT,800109480,exact_name_random,same_company,same_company
+EPSYL,389257361,exact_name_random,doubtful,same_company
+PB SOLUTIONS,753257260,group_consolidation,same_company,same_company
+CERCAR,888993557,group_consolidation,same_company,same_company
+ASSOCIATION IMC ALTERNANCE,484306600,exact_name_random,same_company,same_company
+CAISSE DES DÉPÔTS,180020026,group_consolidation,doubtful,same_company
+POK,998457808,group_consolidation,same_company,same_company
+RECTORAT DE L'ACADEMIE DE BORDEAUX,173304304,exact_name_random,same_company,same_company
+UNIVERSITE DE VERSAILLES-SAINT-QUENTIN,197819444,other_rules,same_company,same_company
+MAYOLY,880910450,group_consolidation,same_company,same_group
+FIGEAC AERO,349357343,exact_name_random,same_company,same_company
+CORIS INNOVATION,813473188,group_consolidation,same_group,same_company
+BREGER - LAVAL,556750123,other_rules,same_company,same_company
+AGPM,810204552,group_consolidation,same_company,wrong
+HELIATEC INGÉNIERIE,904392305,exact_name_random,doubtful,same_company
+SOCIETE GESER BEST,383934742,exact_name_random,doubtful,same_company
+LIFTPLAQ,401852215,other_rules,same_company,same_company
+RENAULT,441639465,other_rules,doubtful,same_group
+ADVISORY KEY,802340810,group_consolidation,same_company,same_company
+LE MERCATO DE L EMPLOI,831267968,group_consolidation,same_company,same_company
+FHF,349559690,group_consolidation,doubtful,wrong
+FONCTIONS SUPPORTS,924757834,other_rules,wrong,wrong
+LHH RECRUITMENT SOLUTIONS,998823504,group_consolidation,wrong,same_company
+JEMS,487542284,group_consolidation,doubtful,wrong
+ALTECA,404208035,exact_name_random,doubtful,same_company
+CAISSE PRIMAIRE D ASSURANCE MALADIE DE L,778600114,group_consolidation,wrong,wrong
+CRÉDIT AGRICOLE NORD DE FRANCE,814154290,group_consolidation,same_group,wrong
+CERFRANCE,814711248,group_consolidation,same_group,same_group
+O2MAX,797882578,exact_name_random,same_group,same_company
+STEP UP LILLE,991918905,other_rules,same_company,same_company

@@ -1,4 +1,4 @@
-# France Data Market: status as of 2026-12-25
+# France Data Market: status as of 2026-12-27
 
 Working rules: [CLAUDE.md](CLAUDE.md).
 
@@ -31,7 +31,9 @@ Working rules: [CLAUDE.md](CLAUDE.md).
 - `is_data_job` reads the title only: a title with no data term stays false.
 - The LLM extraction has not run on the offers published after 2026-09-26: locally, `fct_job_offer_technology` covers 314 of the 571 data offers, and `INTERMEDIARY_RECLASSIFIED` is a minimum. To count a technology, search the text, as `exploration/market_figures.py` does.
 - `data_job_salary_share` and `data_job_intermediary_share` come back empty, not 0, when no offer of the selection qualifies.
-- The 5 matches flagged by the 2026-10-05 quality audit stay a known limit (0.4% of matches, under the 2% bar).
+- SIRENE matches: 93.4% right, company or group (84 to 95%), on 100 pairs of the 2026-09-26 run checked by hand on 2026-12-27; group consolidation is the weakest large family (80%). `exploration/check_sirene_matching.py` recomputes it.
+- The word-inclusion rule left `enrich_dinum.py` on 2026-12-27 (7 wrong offers out of 10). Its matches stay in the versioned 2026-09-26 dump, so `assert_match_status_valid` still accepts its statuses.
+- National prefix matches were wrong for 4 of 7 offers on the same run: next rule to look at.
 - 20 commits (2026-09-04 to 2026-09-30) carry a Co-Authored-By line. The history is left as is: the repository is public, and rewriting it would need a force-push and change every later hash.
 
 ## Open points

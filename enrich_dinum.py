@@ -22,7 +22,11 @@ MATCHING STRATEGY:
        trade names/acronyms in parentheses)
     2. prefix on a word boundary (truncation on France Travail's side, or a
        word added by the employer)
-    3. word inclusion (a word inserted in the middle of the legal name)
+
+    Word inclusion (every word of the employer name found somewhere in the
+    legal name) is left out on purpose. On the 2026-09-26 run it carried 10
+    matches, 7 of them wrong on manual review: it catches works councils,
+    foundations and sports associations named after the employer.
 
   NAF is used ONLY as a tiebreaker among candidates already retained by
   name: the name must always corroborate. A NAF-only match was measured at
@@ -44,7 +48,10 @@ KNOWN AND ACCEPTED LIMITS:
     satellite association). Not filtered upstream: the criterion would rely
     on a keyword list built from a handful of examples.
   - Group consolidation (73 matches, 11.9% of matches): wrongly attaches
-    homonyms with no capital link. Distinct status to filter downstream.
+    homonyms with no capital link. On manual review, 13 of its 38 name and
+    SIREN pairs were wrong, all causes included
+    (exploration/check_sirene_matching.py). Distinct status to filter
+    downstream.
   - 53 offers (7.5%) unresolved: trade name or internal label absent from
     the SIRENE registry.
 
@@ -168,37 +175,6 @@ def is_prefix_on_word_boundary(short_name, long_name):
     return long_name.startswith(short_name + " ")
 
 
-def words_included(short_name, long_name):
-    """
-    True if EVERY word of `short_name` is present in `long_name`.
-
-    Handles words inserted in the middle, which a prefix check can't catch:
-    "CAISSE EPARGNE LANGUEDOC ROUSSILLON" is included in
-    "CAISSE EPARGNE PREVOYANCE LANGUEDOC ROUSSILLON".
-
-    Two safeguards:
-    - at least 2 words, to avoid a single generic-word name matching dozens
-      of candidates;
-    - the candidate must not have more than double the word count. Without
-      this bound, an internal department label like "FONCTIONS SUPPORTS"
-      attaches to "AIDE AUX FONCTIONS SUPPORTS DES ENTREPRISES": strictly
-      true inclusion, but an unrelated entity. A gap this large signals a
-      satellite entity was caught, not the employer.
-
-    Returns:
-        True or False.
-    """
-    short_words = set(short_name.split())
-    if len(short_words) < 2:
-        return False
-
-    long_words = set(long_name.split())
-    if not short_words.issubset(long_words):
-        return False
-
-    return len(long_words) <= 2 * len(short_words)
-
-
 # ─────────────────────────────────────────────────────────────
 # API calls
 # ─────────────────────────────────────────────────────────────
@@ -300,7 +276,7 @@ def consolidate_group(candidates):
 def _break_tie(candidates, offer_naf_code, naf_status, group_status, allow_naf):
     """
     Breaks ties among a set of candidates already retained by name.
-    Common factor across the three matching modes.
+    Common factor across the two matching modes.
 
     `allow_naf` is False at the national level: with no geographic anchor,
     a NAF match would bring together same-sector companies located
@@ -335,12 +311,6 @@ def select_exact_name(offer_name, offer_naf_code, active_candidates, allow_naf=T
     name found nationally is more reliable than an approximate match in the
     offer's own commune.
 
-    Counter-example this separation handles: "UNIVERSITE PARIS-SACLAY"
-    matches by word inclusion with "ASSOCIATION DES ETUDIANTS ... DE
-    L'UNIVERSITE PARIS-SACLAY" in the right commune; a single pass would
-    stop there instead of finding the university itself at the department
-    level.
-
     Returns:
         A (match_status, candidate) tuple, or None when no candidate has
         the exact name.
@@ -362,14 +332,13 @@ def select_exact_name(offer_name, offer_naf_code, active_candidates, allow_naf=T
 
 def select_fuzzy(offer_name, offer_naf_code, active_candidates, allow_naf=True):
     """
-    PASS 2: loosened matches, in decreasing order of reliability: prefix on
-    a word boundary, then word inclusion.
+    PASS 2: loosened match, prefix on a word boundary.
 
     Only attempted after the exact pass fails at EVERY geographic level.
 
     Returns:
-        A (match_status, candidate) tuple, or None when no loosened rule
-        finds a candidate.
+        A (match_status, candidate) tuple, or None when no candidate
+        matches by prefix.
     """
     if not active_candidates:
         return None
@@ -388,17 +357,6 @@ def select_fuzzy(offer_name, offer_naf_code, active_candidates, allow_naf=True):
         if outcome:
             return (outcome[0].replace("match_prefix", "match_name_prefix"), outcome[1])
 
-    by_inclusion = [
-        r for r in active_candidates
-        if any(words_included(target_name, v)
-               for v in name_variants(r.get("nom_complet", "")))
-    ]
-    if by_inclusion:
-        return _break_tie(by_inclusion, offer_naf_code,
-                           "match_word_inclusion_then_naf",
-                           "match_consolidated_group_inclusion",
-                           allow_naf)
-
     return None
 
 
@@ -408,7 +366,7 @@ def resolve_company(name, commune_code, naf_code):
     cascade.
 
     PASS 1 (exact name): commune -> department -> national
-    PASS 2 (fuzzy rules): commune -> department -> national
+    PASS 2 (prefix rule): commune -> department -> national
 
     The order is deliberate: match QUALITY on the name outweighs
     geographic PROXIMITY. An exact name found nationally is more reliable
@@ -459,7 +417,7 @@ def resolve_company(name, commune_code, naf_code):
         if outcome:
             return (outcome[0] + suffix, outcome[1])
 
-    # PASS 2: fuzzy rules at every level
+    # PASS 2: prefix rule at every level
     for suffix, active, naf_allowed in levels:
         outcome = select_fuzzy(name, naf_code, active, naf_allowed)
         if outcome:
@@ -526,8 +484,6 @@ def print_quality_audit(results, total_matches):
         path = r["match_status"]
         if "consolidated_group" in path:
             family = "group consolidation (arbitration)"
-        elif "word_inclusion" in path:
-            family = "word inclusion"
         elif "prefix" in path:
             family = "prefix"
         else:
