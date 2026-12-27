@@ -63,6 +63,16 @@ The project is closed. The weekly workflow keeps the live report up to date, and
 
 Following the market I actually target moves to a separate project, not named yet: France Travail listings don't show the positions at the SaaS companies I'm aiming for. On the 5 October pull, 27 of 792 listings (3.4%) come from SMEs or mid-sized companies under 10 years old, IT consultancies included. That is an order of magnitude: 114 listings from direct employers have no company data. That project will compare these results with SaaS job postings on the same indicators (roles, stack, contracts), to show how far France Travail is from that market.
 
+## What you can reuse
+
+- [CI without a secret](.github/workflows/ci.yml): it rebuilds and tests the dbt project on DuckDB from data kept in the repository, then scans the Git history for secrets.
+- [Weekly run](.github/workflows/weekly_pull.yml): it collects the offers, builds and tests the dbt models, then publishes the report on GitHub Pages.
+- [Company matching](enrich_dinum.py): it looks for the SIRENE company behind an employer name. The rules and their known limits are at the top of the file.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The data is not: job offers follow France Travail's reuse licence, and company data comes from SIRENE (Licence Ouverte 2.0). The fonts are under the SIL Open Font License.
+
 ## Reference
 
 ### Repository layout
