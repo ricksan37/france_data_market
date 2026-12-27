@@ -4,6 +4,12 @@ Analytics engineering pipeline on French data job offers: France Travail API ing
 
 State and resume: [STATUS.md](STATUS.md).
 
+## Skills to load every session
+- `coaching-careers`: before proposing or publishing any public content (README, page, report, story).
+- dbt Labs skills (`using-dbt-for-analytics-engineering`, then the one for the task): before writing dbt.
+- `commenting-code`: before writing or reviewing code.
+- `identity/ANTI_SLOP.md` of the workspace: reread any text meant for someone else.
+
 ## Environment
 
 - Always activate the venv before any `python3` or `dbt` command: `source .venv/bin/activate`. If `dbt debug` shows an unexpected python path despite a correct `which`, run `hash -r`.
