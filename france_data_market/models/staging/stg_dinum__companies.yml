@@ -33,7 +33,8 @@ models:
           DINUM/SIRENE company database. Encodes which resolution strategy
           succeeded — name match, progressively loosened with/without
           department or national scope, consolidated to a parent corporate
-          group, word-inclusion, or NAF-assisted — `non_matchable_known_acronym`
+          group, word-inclusion (rule retired on 2026-12-27, still
+          present in older dumps), or NAF-assisted — `non_matchable_known_acronym`
           when a known acronym was recognized but couldn't be resolved to a
           specific company, or `unresolved` (`_no_geo` variant) when no
           match was attempted successfully at all. Values checked by the

@@ -1,11 +1,13 @@
--- Singular test: match_status must be one of the 33 statuses
--- resolve_company() in enrich_dinum.py can emit. Every one of them is
--- listed, not only those observed, so a legitimate status absent from a
--- given dump never fails the build. Derivation: 6 base outcomes (name,
--- name_prefix, word_inclusion, consolidated_group and its _prefix and
--- _inclusion variants) x 4 levels ("", _dept, _national, _national_no_geo),
--- plus 3 _then_naf outcomes on the two levels where NAF tie-breaking is
--- allowed ("", _dept), plus 3 no-match statuses = 33.
+-- Singular test: match_status must be one of the 33 statuses a DINUM dump
+-- can hold. Every one of them is listed, not only those observed, so a
+-- legitimate status absent from a given dump never fails the build.
+-- resolve_company() in enrich_dinum.py emits 23 of them: 4 base outcomes
+-- (name, name_prefix, consolidated_group and its _prefix variant) x 4
+-- levels ("", _dept, _national, _national_no_geo), plus 2 _then_naf
+-- outcomes on the two levels where NAF tie-breaking is allowed ("", _dept),
+-- plus 3 no-match statuses. The 10 word_inclusion and _inclusion statuses
+-- come from a retired rule: the versioned 2026-09-26 dump, which CI builds
+-- on, still holds them.
 --
 -- SEVERITY: ERROR. technical_error (an HTTP failure during the run) is
 -- deliberately absent: the latest DINUM dump is adopted automatically by
