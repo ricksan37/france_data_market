@@ -1,0 +1,18 @@
+version: 2
+
+exposures:
+  - name: weekly_market_report
+    label: France Data Market report
+    type: dashboard
+    maturity: high
+    url: https://ricksan37.github.io/france_data_market/
+    description: >
+      Report published every Monday, built by dashboard/generate_report.py from
+      the marts below: renaming or removing one of their columns can break it.
+    depends_on:
+      - ref('fct_job_offer')
+      - ref('fct_weekly_market')
+      - ref('fct_weekly_market_flow')
+      - ref('dim_commune')
+    owner:
+      name: Riccardo Santini
